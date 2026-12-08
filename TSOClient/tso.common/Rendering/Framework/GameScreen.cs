@@ -1,4 +1,5 @@
-﻿using FSO.Common.Rendering.Framework.Model;
+﻿using FSO.Common.Input;
+using FSO.Common.Rendering.Framework.Model;
 using FSO.Common.Utils;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -55,6 +56,8 @@ namespace FSO.Common.Rendering.Framework
             State.PreviousKeyboardState = State.KeyboardState;
             State.FrameTextInput = TextCharacters;
 
+            InputSource.Current.Poll();
+            hasFocus = InputSource.Current.IsActive(hasFocus);
             var touchMode = FSOEnvironment.SoftwareKeyboard;
 
             if (touchMode)
@@ -103,8 +106,8 @@ namespace FSO.Common.Rendering.Framework
                 //single mouse state
                 if (hasFocus)
                 {
-                    State.MouseState = Mouse.GetState();
-                    State.KeyboardState = Keyboard.GetState();
+                    State.MouseState = InputSource.Current.GetMouse();
+                    State.KeyboardState = InputSource.Current.GetKeyboard();
                 }
                 else
                 {
