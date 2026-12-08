@@ -122,6 +122,12 @@ namespace FSO.Content
                 AbstractTextureRef.FetchDevice = device;
                 AbstractTextureRef.ImageFetchFunction = AbstractTextureRef.ImageFetchWithDevice;
             }
+            else if (TS1)
+            {
+                // headless TS1 (Simitone VM tests): the object/BCF/job providers need the TS1 file index
+                IffFile.TargetTS1 = true;
+                TS1Global = new TS1Provider(this);
+            }
             Changes = new ChangeManager();
             CustomUI = new CustomUIProvider(this);
 

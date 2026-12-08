@@ -1268,6 +1268,14 @@ namespace FSO.SimAntics
                 input.Contained = new short[3];
                 input.Contained[0] = input.HandObjectOld;
             }
+            else if (input.Contained.Length < 3)
+            {
+                // TS1 house files store fewer slots; avatars always have 3 (hand, head, pelvis),
+                // otherwise Delete() (e.g. leaving for work) reads past the end
+                var padded = new short[3];
+                Array.Copy(input.Contained, padded, input.Contained.Length);
+                input.Contained = padded;
+            }
             base.LoadCrossRef(input, context);
             foreach (var obj in Contained)
             {
