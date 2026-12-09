@@ -17,6 +17,9 @@ namespace FSO.SimAntics.Utils
 {
     public class VMTS1ActivatorNew
     {
+        /// <summary>TS1 is single player: the Sim the player controls carries this persist ID, and the client uses it as VM.MyUID.</summary>
+        public const uint LocalPlayerPersistID = 65537;
+
         private const int OpcodeGotoRelative = 27;
         private const int OpcodeGotoSlot = 45;
         private const int OpcodeGosub = 30;
@@ -560,7 +563,7 @@ namespace FSO.SimAntics.Utils
                 ent.MyList = new short[0];
                 ent.ObjectData = inst.ObjectData;
                 ent.ObjectID = inst.ObjectData[(int)VMStackObjectVariable.ObjectId];
-                ent.PersistID = selectedPerson == ent.ObjectID ? 65537 : (uint)ent.ObjectID;
+                ent.PersistID = selectedPerson == ent.ObjectID ? LocalPlayerPersistID : (uint)ent.ObjectID;
                 ent.Container = inst.ObjectData[(int)VMStackObjectVariable.ContainerId];
                 ent.ContainerSlot = inst.ObjectData[(int)VMStackObjectVariable.SlotNumber];
 
