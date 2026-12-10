@@ -147,6 +147,8 @@ namespace FSO.Client.UI
                 Size = 10,
                 Color = new Color(255, 249, 157),
                 SelectedColor = new Color(0x00, 0x38, 0x7B),
+                // unset it is white, which cannot be read on the light buttons
+                HighlightedColor = new Color(0x00, 0x38, 0x7B),
                 SelectionBoxColor = new Color(255, 249, 157)
             };
 
