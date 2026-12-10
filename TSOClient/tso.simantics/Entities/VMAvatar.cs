@@ -946,12 +946,20 @@ namespace FSO.SimAntics
             return true;
         }
 
+        // neighbour records and house files hold fewer fields than a Sim has: reading the later ones must give 0, not throw
+        private static short[] FullPersonData(short[] stored)
+        {
+            var data = new short[101];
+            Array.Copy(stored, data, Math.Min(data.Length, stored.Length));
+            return data;
+        }
+
         public void InheritNeighbor(Neighbour neigh, FAMI current)
         {
             var lastGender = GetPersonData(VMPersonDataVariable.Gender);
             var lastPersonType = GetPersonData(VMPersonDataVariable.PersonType);
             var sched = GetPersonData(VMPersonDataVariable.VisitorSchedule);
-            if (neigh.PersonData != null) PersonData = neigh.PersonData.ToArray();
+            if (neigh.PersonData != null) PersonData = FullPersonData(neigh.PersonData);
             SetPersonData(VMPersonDataVariable.Gender, lastGender); //fixes cats switching to children suddenly
             SetPersonData(VMPersonDataVariable.NeighborId, neigh.NeighbourID);
             if (lastPersonType == 0) SetPersonData(VMPersonDataVariable.PersonType, (short)((GetPersonData(VMPersonDataVariable.TS1FamilyNumber) == current?.ChunkID) ? 0 : 1));
@@ -1226,7 +1234,7 @@ namespace FSO.SimAntics
 
             MotiveChanges = input.MotiveChanges;
             MotiveDecay = input.MotiveDecay;
-            PersonData = input.PersonData;
+            PersonData = FullPersonData(input.PersonData);
             MotiveData = input.MotiveData;
             RadianDirection = input.RadianDirection;
             KillTimeout = input.KillTimeout;
