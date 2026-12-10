@@ -20,6 +20,14 @@ namespace FSO.Common.Input
         readonly List<(ISet<string> verbs, Func<string[], string> run)> extra = new List<(ISet<string>, Func<string[], string>)>();
         readonly List<Action> perFrame = new List<Action>();
         long activeUntilTicks;
+        volatile bool focused;
+        /// <summary>The physical mouse; replaced in tests.</summary>
+        public Func<MouseState> RealMouse = Mouse.GetState;
+        /// <summary>
+        /// Whether the game window really is the one in front. The host should set this: MonoGame's own flag stays true
+        /// for a window that opened behind the others.
+        /// </summary>
+        public Func<bool> HasFocus;
         Thread server;
 
         readonly string pipeName;
@@ -74,10 +82,19 @@ namespace FSO.Common.Input
             foreach (var a in actions) a();
         }
 
-        public MouseState GetMouse() => State.Mouse() ?? Mouse.GetState();
-        public KeyboardState GetKeyboard() => State.Keyboard() ?? Keyboard.GetState();
-        public bool IsActive(bool windowActive) =>
-            windowActive || State.Enabled || DateTime.UtcNow.Ticks < Interlocked.Read(ref activeUntilTicks);
+        public MouseState GetMouse() => State.Mouse() ?? (focused ? RealMouse() : WithoutButtons(RealMouse()));
+        public KeyboardState GetKeyboard() => State.Keyboard() ?? (focused ? Keyboard.GetState() : new KeyboardState());
+
+        // MonoGame reports the buttons held anywhere on the desktop. A test game is kept "active" while the player works in
+        // other windows, so while it does not have the focus their clicks must not reach it.
+        static MouseState WithoutButtons(MouseState m) => new MouseState(m.X, m.Y, m.ScrollWheelValue, ButtonState.Released,
+            ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
+
+        public bool IsActive(bool windowActive)
+        {
+            focused = HasFocus?.Invoke() ?? windowActive;
+            return windowActive || State.Enabled || DateTime.UtcNow.Ticks < Interlocked.Read(ref activeUntilTicks);
+        }
 
         void Serve()
         {
