@@ -82,6 +82,8 @@ namespace FSO.SimAntics
                 Clock.TicksPerMinute = 30; //1 minute per irl second
             else
                 Clock.TicksPerMinute = 30 * 5; //1 minute per 5 irl second
+
+            Hooks.VMHooks.OnContextReady(this);
         }
 
         public static void BindAssembler()

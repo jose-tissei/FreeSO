@@ -398,6 +398,7 @@ namespace FSO.SimAntics
             if (SpeedMultiplier < 0)
             {
                 Context.ProcessLightingChanges();
+                Hooks.VMHooks.OnTick(this, tickID);
                 return;
             }
             if (!UseSchedule) { //scheduleless mode is still useful for desync debug.
@@ -452,6 +453,8 @@ namespace FSO.SimAntics
                     });
                 }
             }
+
+            Hooks.VMHooks.OnTick(this, tickID);
         }
 
         public void ProcessQTRDay()

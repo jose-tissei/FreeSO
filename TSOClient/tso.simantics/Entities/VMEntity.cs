@@ -1038,7 +1038,7 @@ namespace FSO.SimAntics
                 }
             }
 
-            return pie;
+            return Hooks.VMHooks.OnPieMenuBuilt(pie, this, vm, caller);
         }
         
         public VMQueuedAction GetAction(int interaction, VMEntity caller, VMContext context, bool global)

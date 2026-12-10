@@ -520,6 +520,8 @@ namespace FSO.SimAntics.Engine
 
         public VMPrimitiveExitCode ExecuteSubRoutine(VMStackFrame frame, ushort opcode, VMSubRoutineOperand operand)
         {
+            Hooks.VMHooks.OnSubroutineCalled(frame, opcode);
+
             VMRoutine bhav = null;
 
             GameObject CodeOwner;
