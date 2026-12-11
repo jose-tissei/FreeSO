@@ -28,8 +28,7 @@ namespace FSO.SimAntics
 
             if (opcode >= 256)
             {
-                frame.Thread.ExecuteSubRoutine(frame, opcode, (VMSubRoutineOperand)instruction.Operand);
-                return VMPrimitiveExitCode.CONTINUE;
+                return frame.Thread.ExecuteSubRoutine(frame, opcode, (VMSubRoutineOperand)instruction.Operand);
             }
 
 

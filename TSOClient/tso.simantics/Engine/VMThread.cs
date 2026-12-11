@@ -520,6 +520,7 @@ namespace FSO.SimAntics.Engine
 
         public VMPrimitiveExitCode ExecuteSubRoutine(VMStackFrame frame, ushort opcode, VMSubRoutineOperand operand)
         {
+            if (Hooks.VMHooks.OnSubroutineSkipped(frame, opcode)) return VMPrimitiveExitCode.GOTO_TRUE;
             Hooks.VMHooks.OnSubroutineCalled(frame, opcode);
 
             VMRoutine bhav = null;
@@ -567,7 +568,8 @@ namespace FSO.SimAntics.Engine
 
             if (opcode >= 256)
             {
-                ExecuteSubRoutine(frame, opcode, (VMSubRoutineOperand)instruction.Operand);
+                var called = ExecuteSubRoutine(frame, opcode, (VMSubRoutineOperand)instruction.Operand);
+                if (called != VMPrimitiveExitCode.CONTINUE) HandleResult(frame, instruction, called); // skipped by a hook
                 return;
             }
 
