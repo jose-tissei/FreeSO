@@ -41,6 +41,10 @@ namespace FSO.LotView.Components
         private TerrainType DarkType = TerrainType.GRASS;
         public Vector3 LightVec = new Vector3(0, 1, 0);
 
+        /// <summary>0 = bare lawn .. 1 = under snow. Set by the Seasons mod; the lawn colours are mixed towards white by it.</summary>
+        public static float SnowCover;
+        private static Vector4 Snowy(Color c) => Color.Lerp(c, new Color(236, 242, 250), Math.Clamp(SnowCover, 0f, 1f)).ToVector4();
+
         private Color LightGreen = new Color(80, 116, 59);
         private Color LightBrown = new Color(157, 117, 65);
         private Color DarkGreen = new Color(8, 52, 8);
@@ -436,10 +440,10 @@ namespace FSO.LotView.Components
             device.RasterizerState = RasterizerState.CullNone;
             PPXDepthEngine.RenderPPXDepth(Effect, true, (depthMode) =>
             {
-            Effect.LightGreen = LightGreen.ToVector4();
-            Effect.DarkGreen = DarkGreen.ToVector4();
-            Effect.DarkBrown = DarkBrown.ToVector4();
-            Effect.LightBrown = LightBrown.ToVector4();
+            Effect.LightGreen = Snowy(LightGreen);
+            Effect.DarkGreen = Snowy(DarkGreen);
+            Effect.DarkBrown = Snowy(DarkBrown);
+            Effect.LightBrown = Snowy(LightBrown);
                 var light = new Vector3(0.3f, 1, -0.3f);
 
             Effect.LightVec = LightVec;
@@ -766,10 +770,10 @@ namespace FSO.LotView.Components
             device.BlendState = BlendState.NonPremultiplied;
             //device.RasterizerState = RasterizerState.CullNone;
 
-            Effect.LightGreen = LightGreen.ToVector4();
-            Effect.DarkGreen = DarkGreen.ToVector4();
-            Effect.DarkBrown = DarkBrown.ToVector4();
-            Effect.LightBrown = LightBrown.ToVector4();
+            Effect.LightGreen = Snowy(LightGreen);
+            Effect.DarkGreen = Snowy(DarkGreen);
+            Effect.DarkBrown = Snowy(DarkBrown);
+            Effect.LightBrown = Snowy(LightBrown);
             var light = new Vector3(0.3f, 1, -0.3f);
 
             Effect.LightVec = LightVec;
