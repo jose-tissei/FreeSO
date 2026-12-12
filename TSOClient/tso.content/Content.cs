@@ -83,6 +83,21 @@ namespace FSO.Content
         public TS1Provider TS1Global;
         public TS1BCFProvider BCFGlobal;
         public string TS1BasePath = TS1HybridBasePath;
+
+        /// <summary>
+        /// A folder (outside the game install) whose .iff files are loaded as objects, like the game's own Downloads folder.
+        /// Its files are listed as "Downloads/SimitoneObjects/&lt;relative path&gt;".
+        /// </summary>
+        public static string ModObjectsDir;
+        public const string ModObjectsPrefix = "Downloads/SimitoneObjects/";
+
+        /// <summary>The real path of a TS1 file name as listed in <see cref="TS1AllFiles"/>.</summary>
+        public string TS1Path(string file)
+        {
+            if (ModObjectsDir != null && file.Replace('\\', '/').StartsWith(ModObjectsPrefix, StringComparison.OrdinalIgnoreCase))
+                return Path.Combine(ModObjectsDir, file.Substring(ModObjectsPrefix.Length));
+            return Path.Combine(TS1BasePath, file);
+        }
         public string VersionString = "unidentified";
         public bool Inited = false;
 
@@ -267,6 +282,14 @@ namespace FSO.Content
             if (TS1)
             {
                 _ScanFiles(TS1BasePath, ts1AllFiles, TS1BasePath);
+                if (!string.IsNullOrEmpty(ModObjectsDir) && Directory.Exists(ModObjectsDir))
+                {
+                    var mods = new List<string>();
+                    var dir = ModObjectsDir.Replace('\\', '/').TrimEnd('/') + "/";
+                    _ScanFiles(dir, mods, dir);
+                    foreach (var file in mods)
+                        if (file.EndsWith(".iff", StringComparison.OrdinalIgnoreCase)) ts1AllFiles.Add(ModObjectsPrefix + file.Replace('\\', '/'));
+                }
                 TS1AllFiles = ts1AllFiles.ToArray();
             }
 

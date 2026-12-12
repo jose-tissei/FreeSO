@@ -1,4 +1,5 @@
 ﻿using FSO.Common.Utils;
+using FSO.Common.Content;
 using FSO.Content.Framework;
 using FSO.Content.Interfaces;
 using FSO.Files.Formats.IFF;
@@ -22,6 +23,10 @@ namespace FSO.Content.TS1
             GameObjects = new TS1SubProvider<IffFile>(provider, ".iff");
         }
 
+        private static bool IsModFile(IContentReference iff) =>
+            Content.ModObjectsDir != null && iff is FileContentReference<object> f &&
+            f.Filename.Replace('\\', '/').StartsWith(Content.ModObjectsDir.Replace('\\', '/').TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase);
+
         public void Init()
         {
             GameObjects.Init();
@@ -33,9 +38,11 @@ namespace FSO.Content.TS1
             ItemsByCategory = new List<ObjectCatalogItem>[30];
             for (int i = 0; i < 30; i++) ItemsByCategory[i] = new List<ObjectCatalogItem>();
 
-            var allIffs = GameObjects.ListGeneric();
+            // the game's own files first, then the mod objects folder: a mod object never replaces a game object
+            var allIffs = GameObjects.ListGeneric().OrderBy(x => IsModFile(x) ? 1 : 0).ToList();
             foreach (var iff in allIffs)
             {
+                var mod = IsModFile(iff);
                 var file = (IffFile)iff.GetThrowawayGeneric();
                 var source = GameObjectSource.Far;
                 string filename = Path.GetFileName(iff.ToString().Replace('\\', '/'));
@@ -44,7 +51,7 @@ namespace FSO.Content.TS1
                     //if we're in downloads, remember the real filename and set as standalone
                     //for easy editing in volcanic (not patching)
                     var fileIff = iff as FileContentReference<object>;
-                    if (fileIff.Filename.Contains("Downloads"))
+                    if (mod || fileIff.Filename.Contains("Downloads"))
                     {
                         filename = fileIff.Filename;
                         source = GameObjectSource.Standalone;
@@ -57,6 +64,11 @@ namespace FSO.Content.TS1
                 {
                     foreach (var obj in objects)
                     {
+                        if (mod && Entries.ContainsKey(obj.GUID))
+                        {
+                            Console.WriteLine("mod object " + filename + ": GUID " + obj.GUID.ToString("X8") + " is already a game object, skipped");
+                            continue;
+                        }
                         Entries[obj.GUID] = new GameObjectReference(this)
                         {
                             FileName = filename,
