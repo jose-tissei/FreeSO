@@ -431,7 +431,7 @@ namespace FSO.SimAntics.Utils
             Size = simi.GlobalData[23];
             var type = simi.GlobalData[35];
 
-            fsov.GlobalState[20] = 255; //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
+            fsov.GlobalState[20] = (short)(255 | FSO.SimAntics.VM.ExtraGameEdition); //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
             fsov.GlobalState[25] = 4; //as seen in EA-Land edith's simulator globals, this needs to be set for people to do their idle interactions.
             fsov.GlobalState[17] = 4; //Runtime Code Version, is this in EA-Land.
 

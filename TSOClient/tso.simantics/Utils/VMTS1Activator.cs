@@ -76,7 +76,7 @@ namespace FSO.SimAntics.Utils
 
             VM.GlobalState = simi.GlobalData;
 
-            VM.GlobalState[20] = 255; //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
+            VM.GlobalState[20] = (short)(255 | FSO.SimAntics.VM.ExtraGameEdition); //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
             VM.GlobalState[25] = 4; //as seen in EA-Land edith's simulator globals, this needs to be set for people to do their idle interactions.
             VM.GlobalState[17] = 4; //Runtime Code Version, is this in EA-Land.
             VM.SetGlobalValue(3, 0); //Selected Sim ID. Default to 0.

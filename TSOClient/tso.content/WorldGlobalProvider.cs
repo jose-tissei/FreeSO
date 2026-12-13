@@ -42,6 +42,27 @@ namespace FSO.Content
             }
         }
 
+        /// <summary>
+        /// Mod hook: chunks of a loose Overrides/Global.iff next to the mod Objects folder replace or extend the global
+        /// of the game (same type and id), so objects that call new or changed globals can run. Nothing in the install changes.
+        /// </summary>
+        private void ApplyOverride(IffFile iff)
+        {
+            if (string.IsNullOrEmpty(Content.ModObjectsDir)) return;
+            var path = Path.GetFullPath(Path.Combine(Content.ModObjectsDir, "..", "Overrides", "Global.iff"));
+            if (!File.Exists(path)) return;
+            try {
+            var over = new IffFile();
+            using (var stream = File.OpenRead(path)) over.Read(stream);
+            foreach (var chunk in over.SilentListAll())
+            {
+                var old = iff.SilentListAll().FirstOrDefault(c => c.GetType() == chunk.GetType() && c.ChunkID == chunk.ChunkID);
+                if (old != null) iff.RemoveChunk(old);
+                iff.AddChunk(chunk);
+            }
+            } catch (Exception ex) { File.WriteAllText(path + ".error.txt", ex.ToString()); }
+        }
+
         public void InitCurves()
         {
             var global = Get("global");
@@ -185,6 +206,7 @@ namespace FSO.Content
                         {
                             var iff = new IffFile();
                             iff.Read(stream);
+                            if (filename == "global") ApplyOverride(iff);
                             iff.InitHash();
                             iff.SetFilename(filename + ".iff");
                             resource = new GameGlobalResource(iff, null);

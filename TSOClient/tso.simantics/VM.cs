@@ -74,6 +74,8 @@ namespace FSO.SimAntics
         public List<VMEntity> Entities = new List<VMEntity>();
         public HashSet<VMEntity> SoundEntities = new HashSet<VMEntity>();
         public short[] GlobalState;
+        /// <summary>Mod hook: bits ORed into the "game edition" global (20), e.g. 0x100 (flag 9) for the Seasons objects of SimReMods, which check it in their Init.</summary>
+        public static short ExtraGameEdition;
         public VMAbstractLotState PlatformState;
 
         public VMScheduler Scheduler;
@@ -225,7 +227,7 @@ namespace FSO.SimAntics
         {
             PlatformState = (TS1)?(VMAbstractLotState)new VMTS1LotState():new VMTSOLotState();
             GlobalState = new short[38];
-            GlobalState[20] = 255; //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
+            GlobalState[20] = (short)(255 | FSO.SimAntics.VM.ExtraGameEdition); //Game Edition. Basically, what "expansion packs" are running. Let's just say all of them.
             GlobalState[25] = 4; //as seen in EA-Land edith's simulator globals, this needs to be set for people to do their idle interactions.
             GlobalState[17] = 4; //Runtime Code Version, is this in EA-Land.
             if (Driver is VMServerDriver) EODHost = new VMEODHost();
@@ -921,6 +923,7 @@ namespace FSO.SimAntics
             }
 
             GlobalState = input.GlobalState;
+            if (GlobalState.Length > 20) GlobalState[20] |= ExtraGameEdition; // mod hook: see ExtraGameEdition
             if (TS1)
             {
                 ((VMTS1LotState)input.PlatformState).CurrentFamily = TS1State.CurrentFamily;
