@@ -13,6 +13,7 @@ namespace FSO.Content.TS1
         public TS1JobProvider(TS1Provider provider)
         {
             JobResource = (IffFile)provider.Get("work.iff");
+            ModOverrides.Merge(JobResource, "Work.iff"); // extra careers (and their strings), e.g. the Seasons ones
             NumJobs = JobResource.List<CARR>().Count-1; //loads all jobs
         }
 
